@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AVS Report</title>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<script>
+$(document).ready(function(){
+	$('#hide_event').click(function() {
+    	var first_row = $("#table tr:first");
+		var event_name = $('#event_name').val();
+    	first_row.find("td, th").each(function(index) {
+			index = index + 1;
+			var cell_text = $(this).text();
+			if (cell_text.startsWith(event_name)) {
+				$('#table th:nth-child(' + index + ')').toggle('hidden');
+				$('#table td:nth-child(' + index + ')').toggle('hidden');
+			}
+    	});
+	});
+	$('#hide_signal').click(function() {
+		var signal_name = $('#signal_name').val();
+    	$('#table').find("tr").each(function(index) {
+			index = index + 1;
+			var cell_text = $(this).children('td').eq(2).text();
+			if (cell_text.startsWith(signal_name)) {
+				$('#table tr:nth-child(' + index + ')').toggle('hidden');
+			}
+    	});
+	});
+});
+</script>
+<style>
+th, td, table {padding: 4px;border: 1px solid;}
+button {width: 120px;height: 35px;}
+input {height: 35px;}
+.aqua {background-color: #99F7F5;}
+.white {background-color: white;}
+.green {background-color: #A1F28F;}
+.yellow {background-color: #FAFF87;}
+.orange {background-color: #FFB736;}
+.red {background-color: #FF7A7A;}
+.dark_green {background-color: #36872E;}
+.sticky_row {position: sticky;top: 0;z-index: 1;}
+.sticky_corner_fst {position: sticky;top: 0px;left: 0px;z-index: 3;}
+.sticky_corner_sec {position: sticky;top: 0px;left: 55px;z-index: 3;}
+.sticky_corner_trd {position: sticky;top: 0px;left: 110px;z-index: 3;}
+.sticky_column_fst {position: sticky;left: 0px;z-index: 2;}
+.sticky_column_sec {position: sticky;left: 55px;z-index: 2;}
+.sticky_column_trd {position: sticky;left: 110px;z-index: 2;}
+.waive_button {position: fixed;left: 5px;bottom: 5px;z-index: 4;width: 120px;height: 35px}
+.waive_reason {position: fixed;left: 130px;bottom: 5px;z-index: 4;width: 350px;height: 35px}
+</style>
+<body>
+{% load custom_tag %}
+<h1>AVS Report ({{vector_name}})</h1>
+<form action="{% url 'gen_dashboard' %}" method="POST">
+{% csrf_token %}
+<button type="submit">Dashboard</button>
+</form>
+<br>
+<button id="hide_event">Collapse Event</button>
+<input type="text" id="event_name" placeholder="Enter Event"><br>
+<button id="hide_signal">Collapse Signal</button>
+<input type="text" id="signal_name" placeholder="Enter Signal"><br>
+<form action="{% url 'save_waive' %}" method="POST">
+{% csrf_token %}
+<button class="waive_button" type="submit">Save Waive</button>
+<input class="waive_reason" type="text" name="waive_reason" placeholder="Enter Waive Reason"><br>
+<table id="table">
+<tr>
+<th class="sticky_corner_fst aqua">Index</th>
+<th class="sticky_corner_sec aqua">Plane</th>
+<th class="sticky_corner_trd aqua">Alias</th>
+{% for event in events %}
+	<th class="sticky_row aqua">{{event.name}}<br>{{event.time}}</th>
+{% endfor %}
+</tr>
+{% for signal in signals %}
+	<tr>
+	<td class="sticky_column_fst white">{{signal.index}}</td>
+	<td class="sticky_column_sec white">{{signal.plane}}</td>
+	<td class="sticky_column_trd white">{{signal.alias}}</td>
+	{% for cell in signal.cell_set.all %}
+		{% if cell.waive %}
+			<td class="dark_green">
+		{% else %}
+			<td class="{{cell.color}}">
+		{% endif %}
+		{{cell.bias}}<br>{{cell.sim}} / {{cell.ref}}
+		{% if cell.color != "green" %}
+			<input type="checkbox" name="{% get_cell_idx forloop.parentloop.counter0 forloop.counter0 events|length %}"></input>
+		{% endif %}
+		</td>
+	{% endfor %}
+	</tr>
+{% endfor %}
+</table>
+<br><br><br>
+</form>
+</body>
+</html>
