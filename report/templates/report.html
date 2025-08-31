@@ -31,16 +31,12 @@ $(document).ready(function(){
 });
 </script>
 <style>
+{% for color, code in colors.items %}
+	.{{color}} {background-color: #{{code}};}
+{% endfor %}
 th, td, table {padding: 4px;border: 1px solid;}
 button {width: 120px;height: 35px;}
 input {height: 35px;}
-.aqua {background-color: #99F7F5;}
-.white {background-color: white;}
-.green {background-color: #A1F28F;}
-.yellow {background-color: #FAFF87;}
-.orange {background-color: #FFB736;}
-.red {background-color: #FF7A7A;}
-.dark_green {background-color: #36872E;}
 .sticky_row {position: sticky;top: 0;z-index: 1;}
 .sticky_corner_fst {position: sticky;top: 0px;left: 0px;z-index: 3;}
 .sticky_corner_sec {position: sticky;top: 0px;left: 55px;z-index: 3;}
@@ -53,12 +49,16 @@ input {height: 35px;}
 </style>
 <body>
 {% load custom_tag %}
-<h1>AVS Report ({{vector_name}})</h1>
+{% load static %}
+<h1>AVS Report ({{vector_name}})</h1><br>
+<h2>Links</h2>
 <form action="{% url 'gen_dashboard' %}" method="POST">
 {% csrf_token %}
 <button type="submit">Dashboard</button>
 </form>
-<br>
+<h2>Statistics</h2>
+<img src="{% static rel_path %}" alt="<Picture Not Found>"></img><br>
+<h2>Hide / Show</h2>
 <button id="hide_event">Collapse Event</button>
 <input type="text" id="event_name" placeholder="Enter Event"><br>
 <button id="hide_signal">Collapse Signal</button>
