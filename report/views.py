@@ -1,5 +1,7 @@
+import matplotlib
+matplotlib.use('Agg')
 import os, time, matplotlib.pyplot as plt
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.conf import settings
 from django.db import connections
@@ -29,7 +31,7 @@ def auto_pct(pct, total):
 def gen_report(request, vector_name):
 	global vector, colors
 	vector = vector_name
-	settings.DATABASES['default']['NAME'] = vector_name + '.sqlite3'
+	settings.DATABASES['default']['NAME'] = 'sqlite3/' + vector_name + '.sqlite3'
 	connections.close_all()
 	call_command('migrate')
 	events = Event.objects.all()
@@ -48,10 +50,10 @@ def gen_report(request, vector_name):
 	plt.pie(sizes, labels = labels, colors = codes,
 			autopct = lambda p: auto_pct(p, total),
 			wedgeprops = {'linewidth': 1, 'edgecolor': 'grey'})
-	rel_path = f'image/{vector}.jpg'
+	rel_path = f'{vector}.jpg'
 	pic_path = f'report/static/{rel_path}'
 	plt.savefig(pic_path)
-	plt.close()
+	plt.close('all')
 	context = {
 		'vector_name': vector_name,
 		'events': events,
@@ -66,6 +68,20 @@ def gen_report(request, vector_name):
 # ---------------------------------------------------------------------
 def gen_dashboard(request):
 	return HttpResponse('Dashboard')
+
+# ---------------------------------------------------------------------
+# generate cell
+# ---------------------------------------------------------------------
+def gen_cell(request, event_id, signal_id, cell_id):
+	event = get_object_or_404(Event, pk = event_id)
+	signal = get_object_or_404(Signal, pk = signal_id)
+	cell = get_object_or_404(Cell, pk = cell_id)
+	context = {
+		'event': event,
+		'signal': signal,
+		'cell': cell
+	}
+	return render(request, 'cell.html', context)
 
 # ---------------------------------------------------------------------
 # save waive

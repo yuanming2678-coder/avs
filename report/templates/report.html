@@ -29,6 +29,10 @@ $(document).ready(function(){
     	});
 	});
 });
+function display_img() {
+	const img = document.getElementById('stat');
+	img.style.display = (img.style.display === 'none') ? 'block': 'none';
+}
 </script>
 <style>
 {% for color, code in colors.items %}
@@ -56,8 +60,9 @@ input {height: 35px;}
 {% csrf_token %}
 <button type="submit">Dashboard</button>
 </form>
+<button onclick="display_img()" id="display">Display Statictics</button>
 <h2>Statistics</h2>
-<img src="{% static rel_path %}" alt="<Picture Not Found>"></img><br>
+<img src="{% static rel_path %}" alt="<Picture Not Found>" id="stat" style="display: none"></img><br>
 <h2>Hide / Show</h2>
 <button id="hide_event">Collapse Event</button>
 <input type="text" id="event_name" placeholder="Enter Event"><br>
@@ -87,7 +92,9 @@ input {height: 35px;}
 		{% else %}
 			<td class="{{cell.color}}">
 		{% endif %}
+		<a href="{% url 'gen_cell' forloop.counter signal.id cell.id %}">
 		{{cell.bias}}<br>{{cell.sim}} / {{cell.ref}}
+		</a>
 		{% if cell.color != "green" %}
 			<input type="checkbox" name="{% get_cell_idx forloop.parentloop.counter0 forloop.counter0 events|length %}"></input>
 		{% endif %}

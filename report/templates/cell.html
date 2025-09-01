@@ -1,0 +1,9 @@
+Event = {{event.name}} ({{event.time}})<br>
+Alias = {{signal.alias}}<br>
+Plane = {{signal.plane}}<br>
+Signal path = {{signal.path}}<br><br>
+Reference voltage = {{cell.ref}}<br>
+Simulated voltage = {{cell.sim}}<br><br>
+{% if cell.waive %}
+Waive reason: {{cell.reason}}<br>
+{% endif %}
